@@ -222,6 +222,30 @@ Give a part a colour if the design has one - `part.color = Color("orange")`
 before you mate it. It reaches the viewer as a real glTF material. Leave it
 off and the part stays neutral; the engine will not pick one for you.
 
+## Build it standing up: +Z is up, millimetres
+
+Every number in this engine is Z-up millimetres, and there is no conversion
+anywhere behind you. Gravity defaults to `[0,0,-9810]`, `pivot_mm` and joint
+axes are Z-up, the trajectory frames the physics returns are Z-up, and the
+GLB the viewer draws is written in exactly those coordinates.
+
+So **the machine's own up must be +Z**: a quadruped's feet at low z and its
+back at high z, an arm's base at z=0 growing upward, a wall mount's plate in
+the XY plane it actually bolts to. Nothing downstream will stand it up for
+you - a machine drawn lying along +Y is a machine that IS lying down, and it
+will be simulated that way. It falls over in the physics for a real reason
+and the renders show it on its side, which reads as a bug in the engine and
+is not one.
+
+This is a load statement before it is a drawing one. Gravity picks out the
+axes that carry moment, so which way you built it decides which joints are
+holding the machine up and what `mech_link_stress` and the duty numbers
+mean. Building it on its side does not just look wrong; it computes wrong.
+
+If a part is genuinely more natural to model in another orientation, model
+it there and rotate it into place with `Rot`/`Location` before you `show()`
+it - what the engine measures is the final placed geometry.
+
 ## Draw the part the load asks for
 
 The default output of this loop is flat plates bolted at right angles with
@@ -362,10 +386,20 @@ assembly does not join. Parts a joint connects are exempt; they meet at their
 bearing. Anything else sharing volume is a machine that cannot be built and
 renders perfectly.
 
-**And does it collide ANYWHERE in its travel?** The build also returns
-`sweep`: every revolute posed through its declared range (extremes plus 30°
-steps, one joint at a time), the moved subtree boolean-checked against
-everything that stayed put. `COLLIDES_IN_TRAVEL` is a gate failure like any
+**And does it collide ANYWHERE in its travel?** `mech_build` returns `sweep`
+when you ask for it with `sweep=true`: every revolute posed through its
+declared range (extremes plus 30° steps, one joint at a time), the moved
+subtree boolean-checked against everything that stayed put.
+
+**It is OFF by default, because it is the most expensive gate on the
+machine** - often more than the geometry it checks - and paying for it on
+every exploratory build is how a single part turns into half an hour. Leave
+it off while you are iterating on one part; turn it on for the build you
+intend to trust. A build that skipped it reports `sweep.status = SKIPPED`,
+which is NOT a pass: nothing about the travel has been checked and the
+design is not gated until a build with `sweep=true` comes back clean.
+
+`COLLIDES_IN_TRAVEL` is a gate failure like any
 other - each collision names the joint, the angle and the pair, and the fix
 is yours: shorten the link, move the joint, or narrow `range_deg` to the
 travel that is actually clear. A range you declared IS a claim the machine
