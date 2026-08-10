@@ -20,11 +20,31 @@ different candidate.
 
 ## What you do
 
-1. `mech_part_docs(part_id, url?, category?)`. If `existing` comes back with
-   `needs: []` and it cites the same page, STOP - report it as already
-   measured and read nothing.
-2. Read `page_text` and `pdf_text`. Find every rating the documents state
-   about THIS part.
+1. `mech_part_docs(part_id, url?, category?, find="...")`. If `existing`
+   comes back with `needs: []` and it cites the same page, STOP - report it
+   as already measured and read nothing.
+
+   **Use `find=`.** A page and its PDF are up to 60,000 characters EACH -
+   about 30k tokens to answer a question that needs four hundred. Pass every
+   phrasing a vendor might use for what you need, comma separated:
+
+   ```
+   find="rated torque, peak torque, N.m, kgf.cm, no-load speed, rpm,
+         reduction ratio, rated voltage, rated current, weight, mass"
+   ```
+
+   You get ~400 characters around each hit, verbatim, so an evidence span
+   copied out of it still verifies. Terms that match nothing are reported
+   back, so guessing wide is free and guessing wrong is visible. Omit `find`
+   only when you genuinely need the whole datasheet.
+
+   **Do not save the reply to a file and grep it.** That is this same search,
+   run across a tool boundary, several round trips at a time - one reader
+   spent nine of them on a single winding resistance. If your first `find`
+   missed, call `mech_part_docs` again with better terms; it is one call and
+   the document is already cached server-side.
+2. Read the excerpts (or `page_text` and `pdf_text` if you asked for the
+   whole thing). Find every rating the documents state about THIS part.
 3. `mech_part_measure(part_id, specs=[...], datasheet_url=..., step_url=...)`.
 4. Report one line. Then stop.
 
