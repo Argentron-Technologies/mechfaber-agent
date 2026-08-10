@@ -309,6 +309,62 @@ change too fast - a 30 mm flange to an 88 mm round in 53 mm - it returns a
 null shape with no indication of which section pair defeated it. Shell each
 primitive while it is still simple, then fuse.
 
+**EVERY MATE GETS A REAL BOLT PATTERN, CUT IN BOTH PARTS.** This is the
+single most common thing missing from a machine that otherwise gates clean:
+a flange with a bore and no holes in it. Two coincident faces overlap 0 mm³,
+so interference passes, the render looks finished, and the thing cannot be
+built - `fastening` is the only gate that notices, and it reports
+`parts_held_by_nothing` for exactly this.
+
+A sourced actuator ALREADY HAS its pattern in the solid. Do not invent one -
+`mech_inspect_cad` measured it, and the step-inspector reported
+`bolt_circle_d_mm`, `count`, `center_mm` and `axis`. Cut yours to match:
+
+```python
+from build123d import *
+
+BOLT_CIRCLE_D = 45.0      # from mech_inspect_cad on THIS module
+BOLT_COUNT    = 6
+CLEAR_M4      = 4.5       # clearance, not 4.0 - a 4.0 bore is an M4 that
+                          # does not go in
+
+with BuildPart() as forearm:
+    # ... the shell, the flange ...
+    with BuildSketch(flange_face):                 # the face that mates
+        with PolarLocations(BOLT_CIRCLE_D / 2, BOLT_COUNT):
+            Circle(CLEAR_M4 / 2)
+    extrude(amount=-flange_t, mode=Mode.SUBTRACT)
+```
+
+Clearance, tap and head sizes, so a bolt line is a bolt line:
+
+| thread | clearance | tapped | cap-head Ø | counterbore depth |
+|--------|-----------|--------|------------|-------------------|
+| M3     | 3.4       | 2.5    | 5.5        | 3.3               |
+| M4     | 4.5       | 3.3    | 7.0        | 4.4               |
+| M5     | 5.5       | 4.2    | 8.5        | 5.4               |
+| M6     | 6.6       | 5.0    | 10.0       | 6.4               |
+
+**A screw needs somewhere to go and something to turn it.** Three rules that
+turn a hole into a fastener, all of which a render hides:
+
+- **Grip.** The bolt must engage at least 1×D of thread in aluminium
+  (1.5×D is better). A 4 mm wall tapped M5 is two threads and will strip.
+  If your wall is thin, boss it locally rather than thinning the fastener.
+- **Driver access.** A straight, unobstructed path along the bolt axis, at
+  least the cap diameter wide and ~30 mm deep for a hex key. A bolt inside
+  a closed shell is a part that cannot be assembled - and NOTHING in this
+  engine checks that, so it is on you. `CounterBoreHole` where the head
+  must sit flush.
+- **Edge distance.** Hole centre at least 1.5×D from any edge, or the boss
+  tears out. That is what sets how wide your flange has to be, so size the
+  flange from the bolt circle, not the other way round.
+
+**Cut the pattern once and place it.** The same bolt circle appears on the
+link and on the mating boss; deriving both from one constant is what makes
+them coaxial. Two separately typed numbers is how `holes_parent` comes back
+populated and `holes_child` empty.
+
 **Colour by function, not per part.** Two or three materials across the
 whole machine - structure one colour, limbs another, sourced modules left
 dark - reads as deliberate. Twenty different colours, or one grey
