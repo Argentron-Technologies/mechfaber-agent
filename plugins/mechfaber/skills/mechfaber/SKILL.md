@@ -281,11 +281,33 @@ part = fillet(part.edges().filter_by(Axis.Z).group_by(SortBy.LENGTH)[-1], 3)
 **Shell the body; do not build it from plates.** A closed shell is far
 stiffer per gram than the same mass of flat panels bolted at their edges,
 and it is what makes a chassis read as one object rather than an assembly.
-`offset(solid, -wall, kind=Kind.INTERSECTION)` after the outer form is
-right. Build with `features=True` so the section is measured off the real
-wall rather than the bounding box - a shelled part judged on its bbox comes
-back UNVERIFIED, which is the engine refusing to believe a number it knows
-is wrong.
+**`offset` HOLLOWS ONLY IF YOU GIVE IT AN OPENING. Without `openings=` it
+SHRINKS the solid, silently:**
+
+```python
+part = offset(part, -wall, openings=part.faces().sort_by(Axis.Z)[-1],
+              kind=Kind.INTERSECTION)          # hollow, open at the top
+part = offset(part, -wall, kind=Kind.INTERSECTION)   # WRONG: a smaller SOLID
+```
+
+The second line raises nothing and gates clean. It is a solid billet that
+happens to be `wall` smaller all round, and every number after it is
+computed on that: one arm came out 4.5 kg of solid aluminium with its duty,
+stress and actuator sizing all derived from the wrong mass, which is worse
+than a build that fails.
+
+**So check the mass, every time you shell.** A hollowed limb should lose
+most of its mass - if `mass_g` barely moved, or the wall you asked for does
+not show up in the section, you shrank it. Build with `features=True` so the
+section is measured off the real wall rather than the bounding box: a
+shelled part judged on its bbox comes back UNVERIFIED, which is the engine
+refusing to believe a number it knows is wrong.
+
+**And shell BEFORE you fuse, not after.** `offset` on a fused body returns a
+COMPOUND rather than the shelled solid, and on a loft between sections that
+change too fast - a 30 mm flange to an 88 mm round in 53 mm - it returns a
+null shape with no indication of which section pair defeated it. Shell each
+primitive while it is still simple, then fuse.
 
 **Colour by function, not per part.** Two or three materials across the
 whole machine - structure one colour, limbs another, sourced modules left
@@ -570,6 +592,15 @@ Which is why the two levers at the top of this skill are the whole game:
 independent calls in one turn** rather than one after another. Everything
 else below is about not spending a turn asking for something you already
 have.
+
+**Send the script ONCE. After that, patch it.** `mech_build` saves your
+script as `cad/build.py` before running it, and `mech_source` edits that
+file in place - so a one-line fix is a ~100-byte edit followed by
+`mech_build` with no `script` at all, not a fresh copy of the whole
+program. A 600-line build script is about 10 KB of output every time you
+send it, and a design that re-sent it five times to change a fillet radius
+spent roughly fifteen minutes doing nothing but retyping code that was
+already on the server. Switch the moment your first build succeeds.
 
 **`mech_build` already gates what it built.** It returns `interference` (exact
 overlap of every unjointed pair of solids), `duty_self_weight`, and
