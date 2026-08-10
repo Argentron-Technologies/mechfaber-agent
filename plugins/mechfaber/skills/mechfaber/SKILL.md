@@ -602,11 +602,15 @@ send it, and a design that re-sent it five times to change a fillet radius
 spent roughly fifteen minutes doing nothing but retyping code that was
 already on the server. Switch the moment your first build succeeds.
 
-**`mech_build` already gates what it built.** It returns `interference` (exact
-overlap of every unjointed pair of solids), `duty_self_weight`, and
-`link_stress_self_weight` when you pass `material=`. Do not follow a build
-with three separate calls to ask what it just told you. Those are self-weight
-in the as-built pose - your real load cases and poses are still yours to run.
+**`mech_build` already gates what it built.** It returns `interference`
+(exact overlap of every unjointed pair of solids), `fastening` and
+`duty_self_weight`. Do not follow a build with separate calls to ask what it
+just told you. Those are self-weight in the as-built pose - your real load
+cases and poses are still yours to run.
+
+`material=` belongs to `mech_link_stress`, NOT to `mech_build`; there is no
+such parameter on a build and no `link_stress_self_weight` in its result.
+Stress against a real material is its own call.
 
 **Read the whole result before calling again.** `project`, `warning`,
 `solids`, `graph_error`, `interference` and the gate rows are all in the build
