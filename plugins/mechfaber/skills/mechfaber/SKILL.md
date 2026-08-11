@@ -365,6 +365,39 @@ link and on the mating boss; deriving both from one constant is what makes
 them coaxial. Two separately typed numbers is how `holes_parent` comes back
 populated and `holes_child` empty.
 
+**THE ELECTRONICS GO IN THE CAD TOO.** You sourced the pack, the MCU and the
+regulators at step 2, you rated them, and you wired them - and then they
+were never drawn, so the machine has no room for its own electronics and
+does not know what they weigh.
+
+There is no STEP to import for these: EasyEDA and LCSC host 3D for their own
+editor and Mouser hosts none, so `has_cad` is false and that is honest. It
+is not a blocker, because a board or a pack IS a box. Draw each one at its
+`envelope_mm` from the library record, at the measured mass:
+
+```python
+# from mech_part_get("lp_6s_5000") - envelope_mm and mass_g are measured
+pack = Box(139, 46, 25)
+show(pack, "battery", title="6S 5000 mAh LiPo")
+```
+
+Then mate it and bolt it like anything else. What that buys, none of which
+is cosmetic:
+
+- **Centre of mass.** A 48 V pack is often the single heaviest item on the
+  machine. Left out of the CAD, the CoM is wrong and every balance and duty
+  number computed from it is wrong the same way.
+- **It has to fit.** Nothing checks the pack fits the base or the MCU fits
+  anywhere at all until interference sees a body there.
+- **It has to be held.** A controller board has four M3 holes on a known
+  pitch; give it standoffs and a bolt pattern like any other mate.
+- **The loom needs somewhere to go.** `mech_check_wiring` proves the
+  electrics; only the geometry proves there is room for the cable.
+
+Give each one a generous bounding box rather than a precise one - connector
+shells, cable bend radius and a hand to fit it all stick out well past the
+datasheet outline. A pack that fits its exact envelope does not fit.
+
 **Colour by function, not per part.** Two or three materials across the
 whole machine - structure one colour, limbs another, sourced modules left
 dark - reads as deliberate. Twenty different colours, or one grey
