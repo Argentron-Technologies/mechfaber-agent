@@ -1,6 +1,13 @@
 <div align="center">
 
-<img src="docs/logo.png" alt="MechFaber" width="360">
+<!-- GitHub serves whichever matches the reader's theme. The light mark is
+     silver-and-orange on transparency, which sings on dark and nearly
+     vanishes on white; the dark-ink mark is the reverse. One logo cannot
+     do both, so ship both. -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-light.png">
+  <img src="docs/logo.png" alt="MechFaber" width="420">
+</picture>
 
 **Design real machines from your coding agent.**
 You own the topology and the geometry; deterministic solvers own every
@@ -14,14 +21,22 @@ components exist at what rating.
 
 <br>
 
-<img src="docs/quadruped.png" alt="A 12-DoF quadruped designed through MechFaber: 30 parts, 29 joints, 27.32 kg" width="760">
+<p>
+  <img src="docs/quadruped.png" width="760"
+       alt="A 12-DoF quadruped designed through MechFaber: 30 parts, 29 joints, 27.32 kg">
+</p>
 
-<sub>
-A 12-DoF quadruped, ~20 kg class — 30 parts, 29 joints, 27.32 kg.<br>
-Not a mockup: this is the engine's own render of a machine an agent designed,
-<a href="https://mechfaber.com/library">published in the community library</a>
-with its gate verdicts and cited bill of materials.
-</sub>
+<!-- The caption is its own paragraph. As a bare <sub> it is an inline
+     element and GitHub set it beside the image, so the first three words
+     ran up the right-hand edge. -->
+<p>
+  <sub>
+    <b>12-DoF quadruped, ~20 kg class — 30 parts, 29 joints, 27.32 kg.</b><br>
+    The engine's own render of a machine an agent designed, not a mockup —
+    <a href="https://mechfaber.com/library">published in the community
+    library</a> with its gate verdicts and cited bill of materials.
+  </sub>
+</p>
 
 </div>
 
