@@ -1,8 +1,31 @@
-# MechFaber
+<div align="center">
 
-**Design real machines from your coding agent.** You own the topology and the
-geometry; deterministic solvers own every number — reach, duty, packing,
-statics, simulation, and which real components exist at what rating.
+<img src="docs/logo.png" alt="MechFaber" width="360">
+
+**Design real machines from your coding agent.**
+You own the topology and the geometry; deterministic solvers own every
+number — reach, duty, packing, statics, simulation, and which real
+components exist at what rating.
+
+[![Marketplace](https://img.shields.io/badge/Claude_Code-plugin_marketplace-FF6B1A?style=flat-square)](https://github.com/Argentron-Technologies/mechfaber-agent)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-open_standard-444?style=flat-square)](plugins/mechfaber/skills/mechfaber/SKILL.md)
+[![Studio](https://img.shields.io/badge/Studio-app.mechfaber.com-111?style=flat-square)](https://app.mechfaber.com)
+[![Licence](https://img.shields.io/badge/licence-LGPL--3.0-555?style=flat-square)](COPYING.LESSER)
+
+<br>
+
+<img src="docs/quadruped.png" alt="A 12-DoF quadruped designed through MechFaber: 30 parts, 29 joints, 27.32 kg" width="760">
+
+<sub>
+A 12-DoF quadruped, ~20 kg class — 30 parts, 29 joints, 27.32 kg.<br>
+Not a mockup: this is the engine's own render of a machine an agent designed,
+<a href="https://mechfaber.com/library">published in the community library</a>
+with its gate verdicts and cited bill of materials.
+</sub>
+
+</div>
+
+---
 
 Ask for a robot arm, get a buildable machine with a bill of materials that
 cites its sources.
@@ -138,6 +161,47 @@ account settings.
 
 ---
 
+## How it works
+
+You describe a machine. The agent writes build123d and calls the engine; the
+engine measures what came out and refuses what does not hold. Nothing
+advances on a claim.
+
+```
+  you ──► "a 6-DoF arm that lifts 5 kg"
+            │
+            ▼
+      ┌─────────────────┐   sourcing    ┌──────────────────────────┐
+      │  your agent     │ ────────────► │  cited parts             │
+      │  writes CAD     │ ◄──────────── │  ratings read off the    │
+      └─────────────────┘   measured    │  vendor's own datasheet  │
+            │                           └──────────────────────────┘
+            │ build123d
+            ▼
+      ┌─────────────────────────────────────────────────────────┐
+      │  the engine measures the solids it was given            │
+      │                                                          │
+      │   fit      exact overlap of every unjointed pair         │
+      │   travel   each revolute swept through its range         │
+      │   bolts    bolt lines measured, not mates counted        │
+      │   duty     statics, checked against stepped MuJoCo       │
+      │   hold     your firmware on an emulated MCU, on the      │
+      │            real loom, with the pack sagging under it     │
+      └─────────────────────────────────────────────────────────┘
+            │
+            ├─ a gate FAILED ──► named defect ──► agent repairs ──┐
+            │                                                      │
+            │◄─────────────────────────────────────────────────────┘
+            ▼
+      STEP · GLB · STL · bill of materials that cites its sources
+```
+
+**A gate that did not run says SKIPPED, not CLEAR.** That distinction is the
+product. An engine that reports a green verdict on a check it never made is
+worth less than no engine at all.
+
+---
+
 ## What you get
 
 Every claim is gated by something that can fail:
@@ -175,6 +239,9 @@ plugins/mechfaber/
   .claude-plugin/plugin.json        plugin metadata
   .mcp.json                         the MCP server, registered on install
   skills/mechfaber/SKILL.md         the design loop — the whole skill
+  agents/part-reader.md             one datasheet, transcribed and cited
+  agents/step-inspector.md          one vendor STEP, measured into interfaces
+docs/                               the images in this README
 ```
 
 ## Links
