@@ -16,7 +16,7 @@
         "url": "https://argentrontech.com"
       },
       "category": "development",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "source": "./plugins/mechfaber",
       "homepage": "https://mechfaber.com",
       "keywords": [

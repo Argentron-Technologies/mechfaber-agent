@@ -485,11 +485,34 @@ key the static solver takes. Default `[0,0,-9810]`. Change it for a wall
 mount, an incline or off-planet - do not re-derive the loads by hand.
 
 **A failed geometry gate is a WALL, not a warning.** A build whose
-interference status is INTERFERENCE, BURIED_MATES or FLOATING_MATES, or
-whose sweep says COLLIDES_IN_TRAVEL, will refuse firmware runs, animation
-runs and publication until it is fixed - the refusal names every defect.
-Do not plan around it; repair the geometry the moment the build reports it,
-while the part is still in front of you.
+interference status is INTERFERENCE, BURIED_MATES or FLOATING_MATES, whose
+sweep says COLLIDES_IN_TRAVEL, or whose fastening says UNFASTENED, will
+refuse firmware runs, animation runs and publication until it is fixed -
+the refusal names every defect. Do not plan around it; repair the geometry
+the moment the build reports it, while the part is still in front of you.
+
+**READ `verdicts` FIRST.** Every build reply opens with the gate outcomes -
+interference, sweep, fastening, part count - in a few hundred bytes. Read
+those and stop; go down into a section only for a verdict you did not want.
+The rest of the reply is deliberately thin: a gate that PASSED is not
+described at all (its working is in the saved report.json, and `omitted`
+says what was left out), while a gate that FAILED is there in full. A build
+that RAISED comes back whole, traceback included.
+
+**Three facts in the reply that answer questions builds used to cost you:**
+
+- `parts[].validity.hollow` - whether that solid actually has a cavity.
+  `false` on a part you shelled means `offset()` shrank it instead: check
+  `mass_g` before trusting any duty number computed from it.
+- `graph.joints[].frame` - each joint's resolved world triad, `x_dir`,
+  `y_dir`, `z_dir`, plus `child_x_dir`. This is where a frame that did not
+  land where you asked becomes visible in ONE build. **`angle_reference` on
+  a RevoluteJoint is not honoured** - the frame's `x_dir` resolves
+  elsewhere, often +Z. Read the triad rather than assuming, and set the
+  frame explicitly with `Plane(x_dir=..., z_dir=...)` when it matters.
+- `electronics_not_in_cad` - loom components with no body in the assembly.
+  Reported, not gated, because the match is by name: if the part IS drawn
+  under a different name that is a mismatch, not a missing part.
 
 **Do the solids collide?** `mech_build` checks it on the real B-reps and
 returns `interference` - the exact overlap volume of every pair of solids the
@@ -586,6 +609,15 @@ loom and SAVE it with `mech_wiring(action="save", layout=...)`:
   their `bus`.
 - currents come from `mech_power_budget`, never from memory. Wire ampacity
   and drop are then the checker's problem: read `problems`, fix, re-save.
+- **give the pack or supply an `output_a`** - its continuous discharge
+  current, from the same cited record. The source is checked against the
+  machine's whole draw now, summed as power so a 5 V board pulling 4 A
+  counts as 0.42 A off a 48 V pack rather than 4. Without it you get
+  SOURCE_UNRATED, because a draw compared against nothing must not read as
+  a draw that fits - a layout pulling 48.2 A from a 21 A supply used to
+  come back OK. Every converter can sit inside its own rating while the
+  thing feeding them cannot: they are rated on what they pass, not on what
+  the pack can give.
 
 A layout that only ever passed `mech_check_wiring` is not in the loop -
 only the SAVED layout joins firmware runs, where drops come off each
