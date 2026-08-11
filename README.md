@@ -1,13 +1,10 @@
 <div align="center">
 
-<!-- GitHub serves whichever matches the reader's theme. The light mark is
-     silver-and-orange on transparency, which sings on dark and nearly
-     vanishes on white; the dark-ink mark is the reverse. One logo cannot
-     do both, so ship both. -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-light.png">
-  <img src="docs/logo.png" alt="MechFaber" width="420">
-</picture>
+<!-- One mark, both themes. Silver-and-orange on transparency at mean
+     luminance 148, with outlines carrying the wordmark - it holds on white
+     as well as on dark, so the theme-switched pair this used to be was
+     complexity for nothing. -->
+<img src="docs/logo-light.png" alt="MechFaber" width="440">
 
 **Design real machines from your coding agent.**
 You own the topology and the geometry; deterministic solvers own every
