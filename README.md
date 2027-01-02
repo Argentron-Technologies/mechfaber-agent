@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> **This project has been superseded by [MechFaber](https://github.com/Argentron-Technologies/MechFaber).**
+> This repository is archived and no longer maintained. Please use MechFaber instead, and open issues there.
+
 <div align="center">
 
 <!-- One mark, both themes. Silver-and-orange on transparency at mean
